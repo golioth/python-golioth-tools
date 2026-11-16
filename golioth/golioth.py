@@ -535,6 +535,8 @@ class DeviceStream(ApiNodeMixin):
             # await c.post(f'stream/{path}', json=value)
 
 class DeviceRPC(ApiNodeMixin):
+    timeout: int = 10
+
     def __init__(self, device: Device):
         self.device = device
         self.base_url: str = device.base_url
@@ -549,9 +551,14 @@ class DeviceRPC(ApiNodeMixin):
                 response = await c.post('rpc', json={
                     "method": method,
                     "params": params,
-                })
+                    "timeout": self.timeout,
+                }, timeout=self.timeout + 5)
             except httpx.ReadTimeout as e:
                 raise RPCTimeout() from e
+
+            # The API answers 499 when the device does not respond within "timeout"
+            if response.status_code == 499:
+                raise RPCTimeout()
 
             json_response = response.json()
 

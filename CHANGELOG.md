@@ -7,6 +7,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Device RPC calls give the device 10 s to respond, the API's default, instead of failing after
+  the 5 s HTTP client timeout, and raise `RPCTimeout` when the API reports that the call timed out
+
 ## [v0.9.0] - 2026-06-30
 
 ### Added

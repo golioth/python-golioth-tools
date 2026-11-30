@@ -545,20 +545,26 @@ class DeviceRPC(ApiNodeMixin):
     def headers(self) -> Dict[str, str]:
         return self.device.headers
 
-    async def call(self, method: str, params: Union[list, dict]):
+    async def call(self, method: str, params: Union[list, dict], timeout: Optional[int] = None):
+        if timeout is None:
+            timeout = self.timeout
+
         async with self.http_client as c:
             try:
                 response = await c.post('rpc', json={
                     "method": method,
                     "params": params,
-                    "timeout": self.timeout,
-                }, timeout=self.timeout + 5)
+                    "timeout": timeout,
+                }, timeout=timeout + 5)
             except httpx.ReadTimeout as e:
                 raise RPCTimeout() from e
 
-            # The API answers 499 when the device does not respond within "timeout"
-            if response.status_code == 499:
+            # The API answers 499 when the device does not respond within "timeout",
+            # and api.golioth.io's gateway answers 504 to any request still open after 15 s
+            if response.status_code in (499, 504):
                 raise RPCTimeout()
+
+            response.raise_for_status()
 
             json_response = response.json()
 

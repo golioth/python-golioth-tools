@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `timeout` argument of `DeviceRPC.call()`, `DeviceRPC.timeout` for the default, and `--timeout`
+  option of `golioth call`, to set how many seconds the device has to respond to an RPC
+
 ### Changed
 
 - Device RPC calls give the device 10 s to respond, the API's default, instead of failing after

@@ -69,10 +69,12 @@ def rpc_params(params: str) -> Union[list, dict]:
 @click.option('-d', '--device-name',
               help='Name of device on which RPC method will be called',
               required=True)
+@click.option('-t', '--timeout', type=click.IntRange(2, 30), default=None,
+              help='Seconds the device has to respond [default: 10]')
 @click.argument('method')
 @click.argument('params', required=False, type=rpc_params, nargs=-1)
 @pass_config
-async def call(config, device_name, method, params):
+async def call(config, device_name, timeout, method, params):
     """Call RPC method on device."""
 
     if len(params) == 1 and isinstance(params[0], list):
@@ -86,7 +88,7 @@ async def call(config, device_name, method, params):
             device = await project.device_by_name(device_name)
             # console.log(f'device: {device}')
 
-            resp = await device.rpc.call(method, params)
+            resp = await device.rpc.call(method, params, timeout=timeout)
     except RPCTimeout as e:
         console.print(f'Timeout on RPC method: {method}')
         return

@@ -7,17 +7,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [v0.10.0] - 2026-12-01
 
 ### Added
 
+- `golioth projects list` lists projects accessible with the configured credentials
+- The CLI accepts the `apikey` field in its YAML configuration file
 - `timeout` argument of `DeviceRPC.call()`, `DeviceRPC.timeout` for the default, and `--timeout`
-  option of `golioth call`, to set how many seconds the device has to respond to an RPC
+  option of `golioth call`, to set how many seconds the device has to respond to an RPC. The API
+  accepts 2 to 30 seconds; the hosted gateway times out after about 15 seconds.
 
 ### Changed
 
 - Device RPC calls give the device 10 s to respond, the API's default, instead of failing after
-  the 5 s HTTP client timeout, and raise `RPCTimeout` when the API reports that the call timed out
+  the 5 s HTTP client timeout. API call timeouts (HTTP 499) and gateway timeouts (HTTP 504) raise
+  `RPCTimeout`; other HTTP error responses raise `httpx.HTTPStatusError`.
+- The `Project` representation includes the project ID and organization
 
 ## [v0.9.0] - 2026-06-30
 
